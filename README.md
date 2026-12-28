@@ -1,3 +1,5 @@
+Work in progress, no results yet.
+
 # shrink-circuit-without-breaking
 
 An agent makes a circuit smaller and the testbench still passes.
