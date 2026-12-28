@@ -1,0 +1,35 @@
+module calendar(CLK,RST,Hours,Mins,Secs);
+input CLK,RST;
+output [5:0] Hours,Mins,Secs;
+reg [5:0] Mins,Secs;
+reg [4:0] H;
+
+assign Hours = {1'b0, H};
+
+wire sec_end  = Secs[5] & Secs[4] & Secs[3] & Secs[1] & Secs[0];
+wire min_hit  = Mins[5] & Mins[4] & Mins[3] & Mins[1] & Mins[0];
+wire min_end  = sec_end & min_hit;
+wire hour_hit = H[4] & H[2] & H[1] & H[0];
+
+always@(posedge CLK or posedge RST) begin
+	if (RST)
+		Secs <= 0;
+	else
+		Secs <= (Secs + 6'd1) & {6{~sec_end}};
+end
+
+always@(posedge CLK or posedge RST) begin
+	if (RST)
+		Mins <= 0;
+	else if (sec_end)
+		Mins <= (Mins + 6'd1) & {6{~min_hit}};
+end
+
+always@(posedge CLK or posedge RST) begin
+	if (RST)
+		H <= 0;
+	else if (min_end)
+		H <= (H + 5'd1) & {5{~hour_hit}};
+end
+
+endmodule

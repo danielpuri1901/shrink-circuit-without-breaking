@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = pathlib.Path(__file__).resolve().parent
 MODELS = {"opus": "claude-opus-5-6", "haiku": "haiku"}
 RUNS = [ROOT / "runs" / f"{m}-{k}" for m in MODELS for k in (1, 2, 3)]
-TURNS, AT_ONCE, LOCK = 5, 3, threading.Lock()
+TURNS, AT_ONCE, LOCK = 5, 5, threading.Lock()
 SYSTEM = "You are a digital design engineer. You reply with one Verilog code block and nothing else."
 TASK = """Make this circuit smaller. The size is the number of cells after synthesis with Yosys (`synth -flatten; abc -g cmos2; stat`). Fewer cells is better.
 Keep the interface, the function, the reset behavior, the latency and the parameters the same.
