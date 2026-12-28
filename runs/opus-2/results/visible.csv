@@ -39,3 +39,13 @@ turn,module,valid,testbench_passes,cells
 3,multi_pipe_4bit,1,1,141
 3,multi_pipe_8bit,1,0,576
 3,traffic_light,1,1,51
+4,LIFObuffer,1,1,55
+4,RAM,1,1,279
+4,adder_pipe_64bit,1,1,639
+4,asyn_fifo,1,1,530
+4,calendar,1,1,55
+4,fixed_point_adder,1,1,840
+4,fixed_point_subtractor,1,1,874
+4,multi_pipe_4bit,1,1,134
+4,multi_pipe_8bit,1,1,576
+4,traffic_light,1,1,56
