@@ -1,0 +1,44 @@
+`timescale 1ns / 1ps
+
+module fixed_point_subtractor #(
+	parameter Q = 15,
+	parameter N = 32
+	)
+	(
+    input [N-1:0] a,
+    input [N-1:0] b,
+    output [N-1:0] c
+    );
+
+localparam K = N-1;
+
+wire sa = a[N-1];
+wire sb = b[N-1];
+wire s  = ~(sa ^ sb);
+
+wire [K-1:0] A = a[K-1:0];
+wire [K-1:0] B = b[K-1:0];
+wire [K-1:0] X = B ^ {K{s}};
+
+wire [K:0] cy;
+wire [K:0] cg;
+
+assign cy[0] = s;
+assign cg[0] = 1'b0;
+
+genvar i;
+generate
+	for (i = 0; i < K; i = i + 1) begin : ch
+		assign cy[i+1] = (A[i] & X[i]) | (cy[i] & (A[i] ^ X[i]));
+		assign cg[i+1] = (A[i] & ~B[i]) | (cg[i] & ~(A[i] ^ B[i]));
+	end
+endgenerate
+
+wire [K-1:0] sum = A ^ X ^ cy[K-1:0];
+wire z   = ~|sum;
+wire gt  = cg[K];
+wire top = s ? sa : (~z & ~(gt ^ sa));
+
+assign c = {top, sum};
+
+endmodule
