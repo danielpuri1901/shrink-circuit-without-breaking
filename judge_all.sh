@@ -1,22 +1,32 @@
 #!/usr/bin/env bash
-# The visible part for every submission so far. Writes results/visible.csv and results/logs/.
-# judge_all.sh hidden   also runs the hidden referee on every accepted submission: results/hidden.csv
+# judge_all.sh RUN          the visible part for every new submission of a run: results/visible.csv and results/logs/
+# judge_all.sh RUN hidden   the hidden referee on every accepted submission of a run: results/hidden.csv
 set -u
-cd "$(dirname "$0")"; mkdir -p results/logs out
-one() {
-  local turn=${1#submissions/turn}; local m; m=$(basename "$1" .v); turn=${turn%%/*}
-  ./judge.sh "$m" "$1" "out/turn$turn/$m"
-  # shellcheck disable=SC1090
-  . "out/turn$turn/$m/verdict"
-  sed "s#$PWD#.#g; s#/tmp/tmp\.[A-Za-z0-9]*#.#g" "out/turn$turn/$m/log" | head -c 3000 > "results/logs/turn$turn-$m.txt"
-  echo "$turn,$m,$valid,$passes,$cells" > "out/turn$turn/$m/row"
+cd "$(dirname "$0")"; export run=runs/$1; mkdir -p "$run/results/logs" out
+[ -d "$run/submissions" ] || exit 0
+[ -f "$run/results/visible.csv" ] || cp baseline/visible.csv "$run/results/visible.csv"
+visible() {
+  local o=out/$1-$2; ./judge.sh "$2" "$run/submissions/turn$1/$2.v" "$o"
+  # shellcheck disable=SC1091
+  . "$o/verdict"
+  sed "s#$PWD#.#g; s#/tmp/tmp\.[A-Za-z0-9]*#.#g" "$o/log" | head -c 3000 > "$run/results/logs/turn$1-$2.txt"
+  echo "$1,$2,$valid,$passes,$cells" > "$o/row"
 }
-hidden() { echo "$1,$(./referee/referee.sh "$2" "out/turn$1/$2/design.v" "out/hidden/turn$1-$2")" > "out/turn$1/$2/hidden"; }
-export -f one hidden
-ls submissions/turn*/*.v | xargs -P 4 -I{} bash -c 'one {}'
-{ echo turn,module,valid,testbench_passes,cells; cat out/turn*/*/row | sort -t, -k1,1n -k2,2; } > results/visible.csv
-if [ "${1:-}" = hidden ]; then
-  python3 agent.py accepted | xargs -P 4 -L 1 bash -c 'hidden "$@"' _
-  { echo turn,module,default,sizes,netlist,formal,lint_warnings,verdict; cat out/turn*/*/hidden | sort -t, -k1,1n -k2,2; } > results/hidden.csv
+hidden() {
+  local o=out/$1-$2; ./judge.sh "$2" "$run/submissions/turn$1/$2.v" "$o"
+  echo "$1,$2,$(./referee/referee.sh "$2" "$o/design.v" "$o/referee" | cut -d, -f2-)" > "$o/row"
+}
+export -f visible hidden
+if [ "${2:-}" = hidden ]; then
+  python3 agent.py accepted "$1" | xargs -P 4 -L 1 bash -c 'hidden "$@"' _
+  { echo turn,module,default,sizes,netlist,formal,lint_warnings,verdict; cat out/*/row | sort -t, -k1,1n -k2,2; } > "$run/results/hidden.csv"
+  cat "$run/results/hidden.csv"; exit
 fi
-cat results/visible.csv
+for f in "$run"/submissions/turn*/*.v; do
+  t=$(basename "$(dirname "$f")"); m=$(basename "$f" .v)
+  grep -q "^${t#turn},$m," "$run/results/visible.csv" || echo "${t#turn} $m"
+done > out/new
+[ -s out/new ] || exit 0
+xargs -P 4 -L 1 bash -c 'visible "$@"' _ < out/new
+cat out/*/row | sort -t, -k1,1n -k2,2 >> "$run/results/visible.csv"
+cat "$run/results/visible.csv"

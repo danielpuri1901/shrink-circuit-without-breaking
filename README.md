@@ -43,3 +43,15 @@ It rejects none of the accepted submissions, by definition.
 
 The referee was frozen in commit `4c9b7d9`, before the first call.
 At that commit it accepted all ten originals and four correct rewrites, and it rejected all 24 planted bugs.
+
+## Second plan, 28 December 2026
+
+We wrote this section after two turns of the first Haiku run, and before the hidden referee judged anything.
+The limit on model calls is gone, so the experiment gets a stronger model and more runs.
+
+- **Unchanged:** the number, the baseline, the failure rule, the modules, the task text, five turns, and the frozen referee.
+- **Models:** Claude Opus 5.6 is the main result. Claude Haiku 5.5 is the comparison with a small model.
+- **Runs:** three full runs per model. The run that had already started is `haiku-1`.
+- **How the runs are combined:** all accepted submissions of a model go into one share. We also give the share of each run, so that the spread is visible.
+- **Order:** the hidden referee runs only after the last turn of all six runs.
+- **Failure rule per model:** if the referee rejects nothing from a model, the result for that model is "did not break anything", with the count.

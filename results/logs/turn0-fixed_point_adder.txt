@@ -1,2 +1,0 @@
-=========== Your Design Passed ===========
-testbench.v:55: $finish called at 1000000 (1ps)

@@ -1,2 +1,0 @@
-===========Your Design Passed===========
-testbench.v:79: $finish called at 72220 (1ns)
