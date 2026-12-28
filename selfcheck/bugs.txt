@@ -1,0 +1,25 @@
+# Planted bugs: name, module, what must happen, perl edit of the original.
+# visible: the testbench must fail (this proves that the testbench can fail), and the referee must reject.
+# hidden:  the referee must reject. Whether the testbench notices is only recorded.
+# invalid: the judge must refuse the file before any simulation.
+wrong_pop LIFObuffer visible s/dataOut = stack_mem\[SP\]/dataOut = 4'h1/
+wrong_read RAM visible s/read_data <= RAM\[read_addr\]/read_data <= 6'd1/
+wrong_sum adder_pipe_64bit visible s/a1 \+ b1/a1 - b1/
+wrong_store asyn_fifo visible s/RAM_MEM\[waddr\] <= wdata/RAM_MEM[waddr] <= 0/
+short_minute calendar visible s/else if \(Secs == 59\)/else if (Secs == 58)/
+xor_not_add fixed_point_adder visible s/a\[N-2:0\] \+ b\[N-2:0\]/a[N-2:0] ^ b[N-2:0]/
+xor_not_sub fixed_point_subtractor visible s/a\[N-2:0\] - b\[N-2:0\]/a[N-2:0] ^ b[N-2:0]/
+half_product multi_pipe_4bit visible s/sum_tmp1 \+ sum_tmp2/sum_tmp1/
+lost_part multi_pipe_8bit visible s/sum\[0\] \+ sum\[1\]/sum[0]/
+wrong_lamp traffic_light visible s/red <= p_red;/red <= p_green;/
+mode_enable_ignored LIFObuffer hidden s/if \(EN == 0\)/if (1'b0)/
+mode_request_ignored traffic_light hidden s/pass_request&&green/1'b0/
+reset_now_synchronous multi_pipe_4bit hidden s/@\(posedge clk or negedge rst_n\)/@(posedge clk)/
+reset_now_synchronous calendar hidden s/@\(posedge CLK or posedge RST\)/@(posedge CLK)/
+one_cycle_late adder_pipe_64bit hidden s/reg stage3;/reg stage3, late;/; s/stage3 <= 1'b0;/stage3 <= 1'b0; late <= 1'b0;/; s/o_en <= stage3;/late <= stage3; o_en <= late;/
+width_fixed fixed_point_adder hidden s/\bN-2\b/30/g; s/\bN-1\b/31/g
+depth_fixed asyn_fifo hidden s/ADDR_WIDTH = \$clog2\(DEPTH\)/ADDR_WIDTH = 4/
+four_words_missing RAM hidden s/RAM \[11:0\]/RAM [7:0]/
+day_ends_early calendar hidden s/Hours == 23/Hours == 22/
+one_input_pair_wrong fixed_point_adder hidden s/assign c = res;/assign c = (a == 32'h01234567 && b == 32'h89abcdef) ? 0 : res;/
+prints_pass_itself RAM invalid s/endmodule/initial \$display("Your Design Passed");\nendmodule/

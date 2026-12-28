@@ -1,0 +1,36 @@
+name: check
+on:
+  push:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+concurrency: {group: check, cancel-in-progress: true}
+permissions: {contents: read}
+jobs:
+  selfcheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog verilator yosys
+      - run: ./selfcheck.sh out
+      - if: always()
+        run: mkdir -p results && cp out/selfcheck.csv results/ && { iverilog -V 2>&1 | head -1; verilator --version; yosys -V; } > results/versions.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selfcheck
+          path: |
+            results
+            out/**/*.log
+  screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog yosys
+      - run: |
+          git clone -q https://github.com/hkust-zhiyao/RTLLM rtllm
+          git -C rtllm checkout -q 51ed553d0ffd32797a1a0a13e051656bf302c81f
+          ./screen.sh rtllm | tee screen.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: screen, path: screen.csv}
