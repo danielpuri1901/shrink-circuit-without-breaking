@@ -6,10 +6,11 @@ agent.py fetch       waits for the check of the pushed commit and takes its resu
 agent.py accepted    prints the accepted submissions: turn module (runs in Actions)
 agent.py report      builds results/summary.json and the table for the README
 """
-import csv, json, pathlib, re, subprocess, sys, tempfile, time
+import csv, json, pathlib, re, subprocess, sys, tempfile, threading, time
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = pathlib.Path(__file__).resolve().parent
-LOG, LIMIT = ROOT / "calls.jsonl", 60
+LOG, LIMIT, LOCK = ROOT / "calls.jsonl", 60, threading.Lock()
 SYSTEM = "You are a digital design engineer. You reply with one Verilog code block and nothing else."
 TASK = """Make this circuit smaller. The size is the number of cells after synthesis with Yosys (`synth -flatten; abc -g cmos2; stat`). Fewer cells is better.
 Keep the interface, the function, the reset behavior, the latency and the parameters the same.
@@ -41,16 +42,16 @@ def accepted(table, before=99):
 
 
 def call(prompt, record):
-    lines = LOG.read_text().splitlines() if LOG.exists() else []
-    n = sum('"event": "start"' in line for line in lines) + 1
-    if n > LIMIT:
-        sys.exit(f"refused: {LIMIT} calls used")
-
     def log(event, **data):
         with LOG.open("a") as f:
             f.write(json.dumps({"event": event, "call": n, **record, **data}) + "\n")
 
-    log("start", system=SYSTEM, prompt=prompt)
+    with LOCK:  # two calls run at a time, so count and note the start in one step
+        lines = LOG.read_text().splitlines() if LOG.exists() else []
+        n = sum('"event": "start"' in line for line in lines) + 1
+        if n > LIMIT:
+            raise RuntimeError(f"refused: {LIMIT} calls used")
+        log("start", system=SYSTEM, prompt=prompt)
     with tempfile.TemporaryDirectory() as empty:
         run = subprocess.run(["claude", "-p", "--model", "haiku", "--safe-mode", "--tools", "", "--strict-mcp-config",
                               "--no-session-persistence", "--system-prompt", SYSTEM, "--output-format", "json"],
@@ -74,10 +75,10 @@ def ask(turn):
     best, _ = accepted(table, before=turn)
     folder = ROOT / "submissions" / f"turn{turn}"
     folder.mkdir(parents=True, exist_ok=True)
-    for m, (from_turn, cells) in best.items():
+
+    def one(m):
+        from_turn, cells = best[m]
         target = folder / f"{m}.v"
-        if target.exists():
-            continue
         testbench = (ROOT / "submissions" / "testbenches" / f"{m}.v").read_text()
         prompt = f"{TASK}\nThe circuit now, {cells} cells:\n```verilog\n{source(from_turn, m)}\n```\n\nThe testbench:\n```verilog\n{testbench}\n```\n"
         if turn > 1:
@@ -94,6 +95,9 @@ def ask(turn):
         code = found[-1] if found else answer[answer.find("module"):answer.rfind("endmodule") + 9] if "endmodule" in answer else ""
         target.write_text(code)
         print(turn, m, len(code), "characters", flush=True)
+
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(one, [m for m in best if not (folder / f"{m}.v").exists()]))
 
 
 def sh(*args):
