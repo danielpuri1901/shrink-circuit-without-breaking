@@ -1,7 +1,7 @@
 name: check
 on:
   push:
-    paths-ignore: ['**.md', 'submissions/**', 'results/**', 'calls.jsonl']
+    paths-ignore: ['**.md', 'runs/**', 'results/**', 'baseline/**']
   workflow_dispatch:
 concurrency: {group: check, cancel-in-progress: true}
 permissions: {contents: read}
