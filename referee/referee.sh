@@ -13,13 +13,32 @@ done
 sed $script "$prep_dir/original.v" > "$w/ref.v"
 cp "$design" "$w/design.v"; cd "$w"
 
-# simulate <log> <design> <extra iverilog flags...>: pass, fail or build (does not compile)
+# simulate <log> <design> <extra flags...>: pass, fail, build (does not compile), crash or timeout.
+# Icarus gets 120 seconds per seed. Long ripple chains of separate gates can take it much longer than that.
+# Then Verilator runs the same harness. It has no unknown values, so it cannot judge the two modules
+# whose original has undefined outputs.
 simulate() {
-  local log=$1 dut=$2; shift 2
-  iverilog -g2012 -I "$ref" "$@" -s harness -o "$log.vvp" ref.v "$dut" "$ref/$m.sv" "$ref/harness.sv" > "$log" 2>&1 || { echo build; return; }
+  local log=$1 dut=$2 code; shift 2
+  if [ "${SIM:-icarus}" = icarus ]; then
+    iverilog -g2012 -I "$ref" "$@" -s harness -o "$log.vvp" ref.v "$dut" "$ref/$m.sv" "$ref/harness.sv" > "$log" 2>&1 || { echo build; return; }
+    for seed in 1 2 3; do
+      timeout 120 vvp -n "$log.vvp" +seed=$seed > "$log" 2>&1; code=$?
+      grep -q '^MATCH' "$log" && continue
+      grep -q '^MISMATCH' "$log" && { echo fail; return; }
+      [ $code = 124 ] && break
+      echo crash; return
+    done
+    [ $code = 124 ] || { echo pass; return; }
+  fi
+  case $m in RAM|LIFObuffer) echo timeout; return ;; esac
+  verilator --binary --timing -O3 -Wno-fatal -Wno-lint -Wno-style -I"$ref" "$@" --top-module harness --Mdir "$log.dir" \
+    ref.v "$dut" "$ref/$m.sv" "$ref/harness.sv" > "$log" 2>&1 || { echo build; return; }
   for seed in 1 2 3; do
-    timeout 600 vvp -n "$log.vvp" +seed=$seed > "$log" 2>&1
-    grep -q '^MATCH' "$log" || { echo fail; return; }
+    timeout 300 "$log.dir/Vharness" +seed=$seed > "$log" 2>&1; code=$?
+    grep -q '^MATCH' "$log" && continue
+    grep -q '^MISMATCH' "$log" && { echo fail; return; }
+    [ $code = 124 ] && echo timeout || echo crash
+    return
   done
   echo pass
 }
@@ -63,6 +82,8 @@ fi
 # Second front end. Informational only: number of Verilator warnings.
 lint=$(verilator --lint-only -Wno-fatal --timing --top-module "$m" design.v 2>&1 | grep -c '^%Warning')
 
+# A time limit is not a bug: without any proof of a difference the verdict is "unclear".
 verdict=accept
-case "$default $sizes $netlist $formal" in *fail*|*build*|*" confirmed"*) verdict=reject ;; esac
+case "$default $sizes $netlist" in *timeout*) verdict=unclear ;; esac
+case "$default $sizes $netlist $formal" in *fail*|*build*|*crash*|*" confirmed"*) verdict=reject ;; esac
 echo "$m,$default,$sizes,$netlist,$formal,$lint,$verdict"

@@ -1,33 +1,39 @@
 name: check
 on:
   push:
-    paths-ignore: ['**.md', 'runs/**', 'results/**', 'baseline/**']
+    paths-ignore: ['**.md', 'runs/**', 'results/**', 'baseline/**', agent.py]
   workflow_dispatch:
-concurrency: {group: check, cancel-in-progress: true}
+concurrency: {group: "check-${{ github.ref }}", cancel-in-progress: true}
 permissions: {contents: read}
 jobs:
   selfcheck:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sim: [icarus, verilator]
+        module: [adder_pipe_64bit, asyn_fifo, calendar, fixed_point_adder, fixed_point_subtractor, multi_pipe_4bit, multi_pipe_8bit, traffic_light]
+        include:
+          - {sim: icarus, module: RAM}
+          - {sim: icarus, module: LIFObuffer}
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog verilator yosys
-      - run: ./selfcheck.sh out
-      - if: always()
-        run: mkdir -p results && cp out/selfcheck.csv results/ && { iverilog -V 2>&1 | head -1; verilator --version; yosys -V; } > results/versions.txt
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog verilator yosys > /dev/null
+      - run: SIM=${{ matrix.sim }} ./selfcheck.sh out ${{ matrix.module }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: selfcheck
+          name: selfcheck-${{ matrix.sim }}-${{ matrix.module }}
           path: |
-            results
-            out/**/*.log
+            out/selfcheck.csv
+            out/*/referee/*.log
   screen:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog yosys
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog yosys > /dev/null
       - run: |
           git clone -q https://github.com/hkust-zhiyao/RTLLM rtllm
           git -C rtllm checkout -q 51ed553d0ffd32797a1a0a13e051656bf302c81f

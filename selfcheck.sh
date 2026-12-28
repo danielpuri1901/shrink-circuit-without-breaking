@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Does the referee work? Originals and correct rewrites must be accepted, planted bugs rejected.
-# usage: selfcheck.sh <outdir>   writes <outdir>/selfcheck.csv, exit 1 if anything is not as expected
+# usage: selfcheck.sh <outdir> [module]   writes <outdir>/selfcheck.csv, exit 1 if anything is not as expected
+# SIM=verilator lets Verilator do all simulations (not for RAM and LIFObuffer, see referee/referee.sh)
 set -u
 cd "$(dirname "$0")"; . ./prep.sh
 out=$(mkdir -p "$1" && cd "$1" && pwd); export out
@@ -35,7 +36,8 @@ mkdir -p "$out/src"
     cmp -s "$out/src/original-$m.v" "$out/src/$name-$m.v" && echo "edit changed nothing: $name $m" >&2
     echo "$name $m $expect $out/src/$name-$m.v"
   done
-} > "$out/cases"
+  echo "slow_bug adder_pipe_64bit hidden selfcheck/slow_bug.v"
+} | grep "^[^ ]* ${2:-[^ ]*} " > "$out/cases"
 
 xargs -P 4 -L 1 bash -c 'one "$@"' _ < "$out/cases"
 {

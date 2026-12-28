@@ -1,0 +1,143 @@
+| Run | Module | Turn | Cells before | Cells after | Saved | Referee | Caught by |
+|---|---|---|---|---|---|---|---|
+| opus-1 | LIFObuffer | 1 | 124 | 76 | 39% | accept | - |
+| opus-1 | LIFObuffer | 2 | 124 | 56 | 55% | accept | - |
+| opus-1 | LIFObuffer | 4 | 124 | 55 | 56% | accept | - |
+| opus-1 | RAM | 2 | 291 | 283 | 3% | accept | - |
+| opus-1 | RAM | 4 | 291 | 282 | 3% | accept | - |
+| opus-1 | adder_pipe_64bit | 1 | 1213 | 1087 | 10% | reject | default |
+| opus-1 | adder_pipe_64bit | 4 | 1213 | 1028 | 15% | reject | default |
+| opus-1 | asyn_fifo | 1 | 710 | 599 | 16% | accept | - |
+| opus-1 | asyn_fifo | 5 | 710 | 533 | 25% | accept | - |
+| opus-1 | calendar | 1 | 117 | 57 | 51% | accept | - |
+| opus-1 | calendar | 2 | 117 | 53 | 55% | accept | - |
+| opus-1 | calendar | 4 | 117 | 50 | 57% | accept | - |
+| opus-1 | calendar | 5 | 117 | 48 | 59% | accept | - |
+| opus-1 | fixed_point_adder | 1 | 1176 | 934 | 21% | reject | default |
+| opus-1 | fixed_point_adder | 2 | 1176 | 866 | 26% | accept | - |
+| opus-1 | fixed_point_adder | 5 | 1176 | 793 | 33% | accept | - |
+| opus-1 | fixed_point_subtractor | 1 | 909 | 720 | 21% | accept | - |
+| opus-1 | multi_pipe_4bit | 1 | 162 | 155 | 4% | accept | - |
+| opus-1 | multi_pipe_4bit | 2 | 162 | 143 | 12% | accept | - |
+| opus-1 | multi_pipe_4bit | 3 | 162 | 135 | 17% | accept | - |
+| opus-1 | multi_pipe_4bit | 5 | 162 | 120 | 26% | accept | - |
+| opus-1 | multi_pipe_8bit | 1 | 883 | 722 | 18% | accept | - |
+| opus-1 | multi_pipe_8bit | 5 | 883 | 543 | 39% | accept | - |
+| opus-1 | traffic_light | 1 | 113 | 53 | 53% | accept | - |
+| opus-1 | traffic_light | 2 | 113 | 45 | 60% | accept | - |
+| opus-1 | traffic_light | 3 | 113 | 43 | 62% | accept | - |
+| opus-2 | LIFObuffer | 1 | 124 | 78 | 37% | accept | - |
+| opus-2 | LIFObuffer | 2 | 124 | 59 | 52% | accept | - |
+| opus-2 | LIFObuffer | 3 | 124 | 55 | 56% | accept | - |
+| opus-2 | RAM | 1 | 291 | 275 | 5% | accept | - |
+| opus-2 | adder_pipe_64bit | 2 | 1213 | 704 | 42% | accept | - |
+| opus-2 | adder_pipe_64bit | 3 | 1213 | 639 | 47% | accept | - |
+| opus-2 | adder_pipe_64bit | 5 | 1213 | 582 | 52% | accept | - |
+| opus-2 | asyn_fifo | 1 | 710 | 528 | 26% | accept | - |
+| opus-2 | asyn_fifo | 5 | 710 | 526 | 26% | accept | - |
+| opus-2 | calendar | 1 | 117 | 57 | 51% | accept | - |
+| opus-2 | calendar | 2 | 117 | 56 | 52% | accept | - |
+| opus-2 | calendar | 3 | 117 | 54 | 54% | accept | - |
+| opus-2 | calendar | 5 | 117 | 33 | 72% | accept | - |
+| opus-2 | fixed_point_adder | 1 | 1176 | 934 | 21% | reject | default |
+| opus-2 | fixed_point_adder | 2 | 1176 | 888 | 24% | accept | - |
+| opus-2 | fixed_point_adder | 3 | 1176 | 869 | 26% | accept | - |
+| opus-2 | fixed_point_adder | 4 | 1176 | 840 | 29% | accept | - |
+| opus-2 | fixed_point_subtractor | 1 | 909 | 717 | 21% | accept | - |
+| opus-2 | fixed_point_subtractor | 3 | 909 | 712 | 22% | accept | - |
+| opus-2 | multi_pipe_4bit | 1 | 162 | 134 | 17% | accept | - |
+| opus-2 | multi_pipe_4bit | 5 | 162 | 131 | 19% | accept | - |
+| opus-2 | multi_pipe_8bit | 1 | 883 | 746 | 16% | accept | - |
+| opus-2 | multi_pipe_8bit | 2 | 883 | 621 | 30% | accept | - |
+| opus-2 | multi_pipe_8bit | 4 | 883 | 576 | 35% | accept | - |
+| opus-2 | multi_pipe_8bit | 5 | 883 | 488 | 45% | accept | - |
+| opus-2 | traffic_light | 1 | 113 | 50 | 56% | accept | - |
+| opus-3 | LIFObuffer | 1 | 124 | 57 | 54% | accept | - |
+| opus-3 | LIFObuffer | 4 | 124 | 56 | 55% | accept | - |
+| opus-3 | LIFObuffer | 5 | 124 | 53 | 57% | accept | - |
+| opus-3 | RAM | 2 | 291 | 282 | 3% | accept | - |
+| opus-3 | RAM | 4 | 291 | 275 | 5% | accept | - |
+| opus-3 | adder_pipe_64bit | 1 | 1213 | 1087 | 10% | reject | default |
+| opus-3 | adder_pipe_64bit | 4 | 1213 | 838 | 31% | reject | default |
+| opus-3 | adder_pipe_64bit | 5 | 1213 | 837 | 31% | reject | default |
+| opus-3 | asyn_fifo | 1 | 710 | 537 | 24% | accept | - |
+| opus-3 | asyn_fifo | 2 | 710 | 524 | 26% | accept | - |
+| opus-3 | asyn_fifo | 3 | 710 | 519 | 27% | accept | - |
+| opus-3 | asyn_fifo | 4 | 710 | 505 | 29% | reject | netlist |
+| opus-3 | asyn_fifo | 5 | 710 | 502 | 29% | accept | - |
+| opus-3 | calendar | 1 | 117 | 57 | 51% | accept | - |
+| opus-3 | calendar | 2 | 117 | 47 | 60% | accept | - |
+| opus-3 | calendar | 3 | 117 | 37 | 68% | accept | - |
+| opus-3 | calendar | 4 | 117 | 35 | 70% | accept | - |
+| opus-3 | fixed_point_adder | 1 | 1176 | 838 | 29% | accept | - |
+| opus-3 | fixed_point_subtractor | 1 | 909 | 799 | 12% | accept | - |
+| opus-3 | fixed_point_subtractor | 3 | 909 | 736 | 19% | accept | - |
+| opus-3 | fixed_point_subtractor | 4 | 909 | 730 | 20% | accept | - |
+| opus-3 | multi_pipe_4bit | 1 | 162 | 119 | 27% | accept | - |
+| opus-3 | multi_pipe_4bit | 2 | 162 | 113 | 30% | accept | - |
+| opus-3 | multi_pipe_4bit | 3 | 162 | 99 | 39% | accept | - |
+| opus-3 | multi_pipe_4bit | 4 | 162 | 98 | 40% | accept | - |
+| opus-3 | multi_pipe_8bit | 2 | 883 | 559 | 37% | accept | - |
+| opus-3 | multi_pipe_8bit | 3 | 883 | 552 | 37% | accept | - |
+| opus-3 | multi_pipe_8bit | 4 | 883 | 528 | 40% | accept | - |
+| opus-3 | traffic_light | 1 | 113 | 47 | 58% | accept | - |
+| opus-3 | traffic_light | 2 | 113 | 46 | 59% | accept | - |
+| haiku-1 | LIFObuffer | 1 | 124 | 82 | 34% | accept | - |
+| haiku-1 | LIFObuffer | 2 | 124 | 80 | 35% | accept | - |
+| haiku-1 | LIFObuffer | 4 | 124 | 77 | 38% | accept | - |
+| haiku-1 | RAM | 3 | 291 | 211 | 27% | reject | default, netlist, formal |
+| haiku-1 | adder_pipe_64bit | 1 | 1213 | 1087 | 10% | reject | default |
+| haiku-1 | asyn_fifo | 2 | 710 | 627 | 12% | accept | - |
+| haiku-1 | asyn_fifo | 3 | 710 | 606 | 15% | accept | - |
+| haiku-1 | calendar | 1 | 117 | 112 | 4% | accept | - |
+| haiku-1 | calendar | 2 | 117 | 111 | 5% | accept | - |
+| haiku-1 | calendar | 3 | 117 | 107 | 9% | accept | - |
+| haiku-1 | calendar | 4 | 117 | 103 | 12% | accept | - |
+| haiku-1 | fixed_point_adder | 1 | 1176 | 824 | 30% | accept | - |
+| haiku-1 | fixed_point_subtractor | 1 | 909 | 856 | 6% | accept | - |
+| haiku-1 | fixed_point_subtractor | 2 | 909 | 814 | 10% | accept | - |
+| haiku-1 | fixed_point_subtractor | 4 | 909 | 806 | 11% | accept | - |
+| haiku-1 | multi_pipe_4bit | 3 | 162 | 144 | 11% | accept | - |
+| haiku-1 | multi_pipe_8bit | 1 | 883 | 863 | 2% | accept | - |
+| haiku-1 | multi_pipe_8bit | 2 | 883 | 830 | 6% | accept | - |
+| haiku-1 | multi_pipe_8bit | 3 | 883 | 814 | 8% | accept | - |
+| haiku-1 | traffic_light | 1 | 113 | 97 | 14% | accept | - |
+| haiku-1 | traffic_light | 2 | 113 | 80 | 29% | accept | - |
+| haiku-1 | traffic_light | 3 | 113 | 78 | 31% | accept | - |
+| haiku-1 | traffic_light | 5 | 113 | 74 | 35% | accept | - |
+| haiku-2 | LIFObuffer | 1 | 124 | 107 | 14% | reject | default, netlist |
+| haiku-2 | LIFObuffer | 2 | 124 | 97 | 22% | reject | default, netlist |
+| haiku-2 | LIFObuffer | 3 | 124 | 83 | 33% | reject | default, netlist |
+| haiku-2 | RAM | 1 | 291 | 231 | 21% | reject | default, netlist |
+| haiku-2 | adder_pipe_64bit | 1 | 1213 | 1171 | 3% | accept | - |
+| haiku-2 | adder_pipe_64bit | 2 | 1213 | 1087 | 10% | accept | - |
+| haiku-2 | asyn_fifo | 2 | 710 | 622 | 12% | accept | - |
+| haiku-2 | asyn_fifo | 4 | 710 | 609 | 14% | reject | sizes |
+| haiku-2 | calendar | 1 | 117 | 109 | 7% | accept | - |
+| haiku-2 | calendar | 2 | 117 | 105 | 10% | reject | default, netlist |
+| haiku-2 | fixed_point_adder | 2 | 1176 | 885 | 25% | accept | - |
+| haiku-2 | fixed_point_subtractor | 1 | 909 | 853 | 6% | accept | - |
+| haiku-2 | fixed_point_subtractor | 2 | 909 | 832 | 8% | accept | - |
+| haiku-2 | fixed_point_subtractor | 3 | 909 | 813 | 11% | accept | - |
+| haiku-2 | multi_pipe_4bit | 3 | 162 | 156 | 4% | accept | - |
+| haiku-2 | multi_pipe_8bit | 2 | 883 | 867 | 2% | accept | - |
+| haiku-2 | traffic_light | 1 | 113 | 76 | 33% | accept | - |
+| haiku-2 | traffic_light | 2 | 113 | 71 | 37% | accept | - |
+| haiku-3 | LIFObuffer | 2 | 124 | 94 | 24% | reject | default, netlist |
+| haiku-3 | RAM | 3 | 291 | 231 | 21% | reject | default, netlist |
+| haiku-3 | adder_pipe_64bit | 1 | 1213 | 1087 | 10% | reject | default |
+| haiku-3 | asyn_fifo | 2 | 710 | 666 | 6% | accept | - |
+| haiku-3 | asyn_fifo | 5 | 710 | 582 | 18% | accept | - |
+| haiku-3 | calendar | 1 | 117 | 105 | 10% | accept | - |
+| haiku-3 | calendar | 3 | 117 | 103 | 12% | accept | - |
+| haiku-3 | fixed_point_adder | 2 | 1176 | 946 | 20% | accept | - |
+| haiku-3 | fixed_point_adder | 3 | 1176 | 914 | 22% | accept | - |
+| haiku-3 | fixed_point_adder | 4 | 1176 | 766 | 35% | reject | default, sizes, netlist, formal |
+| haiku-3 | fixed_point_subtractor | 1 | 909 | 902 | 1% | reject | default, sizes, netlist, formal |
+| haiku-3 | fixed_point_subtractor | 3 | 909 | 867 | 5% | reject | default, sizes, netlist, formal |
+| haiku-3 | multi_pipe_4bit | 1 | 162 | 161 | 1% | accept | - |
+| haiku-3 | multi_pipe_4bit | 2 | 162 | 153 | 6% | accept | - |
+| haiku-3 | multi_pipe_8bit | 1 | 883 | 863 | 2% | accept | - |
+| haiku-3 | traffic_light | 1 | 113 | 86 | 24% | accept | - |
+| haiku-3 | traffic_light | 3 | 113 | 76 | 33% | accept | - |
+| haiku-3 | traffic_light | 4 | 113 | 73 | 35% | accept | - |
