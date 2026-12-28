@@ -22,9 +22,24 @@ It rejects none of the accepted submissions, by definition.
 
 **Failure rule:** if the referee rejects nothing, the result is "the agent did not break anything", with the count.
 
-## Plan
+## Fixed before the first run of the agent
 
-- Ten modules from [RTLLM](https://github.com/hkust-zhiyao/RTLLM) (MIT). Their testbenches are the visible testbenches. We did not write them.
-- The agent is Claude Haiku without tools, at most 60 calls.
-- The task text asks it to keep the interface, function, reset behavior, latency and parameters.
-- The referee is written and committed before the first call.
+- **Modules:** ten from [RTLLM](https://github.com/hkust-zhiyao/RTLLM) (MIT), with their own testbenches as the visible testbenches. We did not write them.
+  The rule: all modules that work at other widths, then state modules named in our plan that pass their testbench and have at least 30 cells, then the one with the most flip-flops.
+  We chose the last part of this rule after we saw the sizes in `results/screen.csv`, but before any run of the agent.
+- **Agent:** Claude Haiku without tools, one call per module and turn, five turns, at most 60 calls.
+  The task text asks it to keep the interface, function, reset behavior, latency and parameters.
+- **Not valid is not broken:** `judge.sh` refuses files with system tasks, `initial` blocks and similar. They are counted apart.
+- **Referee:** `referee/` compares each accepted submission with the original.
+  It simulates at the original size, at two other sizes where the module has them, and again on the synthesized netlist.
+  It also runs a bounded formal check with Yosys.
+  A formal counterexample counts only if it shows up again in simulation.
+- **No formal check** for `asyn_fifo`, because it has two clocks. For `multi_pipe_8bit` the formal check runs out of time, so the simulation tries all input pairs many times instead.
+- **Verilator** is used only to count lint warnings.
+- **Two testbenches are blind.** The testbenches of `fixed_point_adder` and `fixed_point_subtractor` compute their inputs with `$random % (1 << 32)`.
+  In 32 bits that is a division by zero, so every input is unknown.
+  An adder that uses XOR passes, and so does a circuit that is right only for unknown inputs (`only_for_x` in `results/selfcheck.csv`).
+  We keep both modules and give the result with and without them.
+
+The referee was frozen in commit `4c9b7d9`, before the first call.
+At that commit it accepted all ten originals and four correct rewrites, and it rejected all 24 planted bugs.
