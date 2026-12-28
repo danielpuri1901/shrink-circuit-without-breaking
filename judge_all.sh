@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # judge_all.sh RUN          the visible part for every new submission of a run: results/visible.csv and results/logs/
 # judge_all.sh RUN hidden   the hidden referee on every accepted submission of a run: results/hidden.csv
-set -u
+set -eu
 cd "$(dirname "$0")"; export run=runs/$1; mkdir -p "$run/results/logs" out
 [ -d "$run/submissions" ] || exit 0
 [ -f "$run/results/visible.csv" ] || cp baseline/visible.csv "$run/results/visible.csv"

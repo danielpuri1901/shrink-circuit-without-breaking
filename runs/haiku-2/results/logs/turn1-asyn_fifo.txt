@@ -1,0 +1,5 @@
+WARNING: testbench.v:65: $readmemh(wfull.txt): Not enough words in the file for the requested range [0:50].
+WARNING: testbench.v:66: $readmemh(rempty.txt): Not enough words in the file for the requested range [0:50].
+WARNING: testbench.v:67: $readmemh(tdata.txt): Not enough words in the file for the requested range [0:50].
+===========Your Design Passed===========
+testbench.v:52: $finish called at 1050 (1ns)
