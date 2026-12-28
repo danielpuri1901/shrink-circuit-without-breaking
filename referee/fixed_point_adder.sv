@@ -8,7 +8,8 @@
 `endif
 module pair(input clk, input clk_b, input rst, input boot, input [159:0] stim, output bad);
   parameter STEPS = 100000, RESET_ONE_IN = 1000, CLOCKS = 1;
-  wire [`N-1:0] a = stim[0 +: `N], rc, dc;
+  wire [`N-1:0] rc, dc;
+  wire [`N-1:0] a = stim[0 +: `N];
   // Corner cases: equal magnitudes and zero magnitudes are too rare for plain random inputs.
   wire [`N-1:0] raw = stim[`N +: `N];
   wire [`N-1:0] b = stim[150] & stim[151] ? {raw[`N-1], a[`N-2:0]} :

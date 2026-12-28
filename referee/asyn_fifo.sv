@@ -17,7 +17,8 @@ module pair(input clk, input clk_b, input rst, input boot, input [159:0] stim, o
   always @(posedge clk) phase <= phase + 1;
   wire winc = phase[6] ? stim[0] | stim[1] : stim[0] & stim[1];
   wire rinc = phase[6] ? stim[2] & stim[3] : stim[2] | stim[3];
-  wire [`WIDTH-1:0] wdata = stim[4 +: `WIDTH], rd, dd;
+  wire [`WIDTH-1:0] wdata = stim[4 +: `WIDTH];
+  wire [`WIDTH-1:0] rd, dd;
   wire rf, re, df, de;
   ref_asyn_fifo `SIZED r(.wclk(clk), .rclk(clk_b), .wrstn(!rst), .rrstn(!rst), .winc(winc),
     .rinc(rinc), .wdata(wdata), .wfull(rf), .rempty(re), .rdata(rd));

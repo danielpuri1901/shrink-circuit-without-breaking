@@ -7,8 +7,15 @@ wrong_read RAM visible s/read_data <= RAM\[read_addr\]/read_data <= 6'd1/
 wrong_sum adder_pipe_64bit visible s/a1 \+ b1/a1 - b1/
 wrong_store asyn_fifo visible s/RAM_MEM\[waddr\] <= wdata/RAM_MEM[waddr] <= 0/
 short_minute calendar visible s/else if \(Secs == 59\)/else if (Secs == 58)/
-xor_not_add fixed_point_adder visible s/a\[N-2:0\] \+ b\[N-2:0\]/a[N-2:0] ^ b[N-2:0]/
-xor_not_sub fixed_point_subtractor visible s/a\[N-2:0\] - b\[N-2:0\]/a[N-2:0] ^ b[N-2:0]/
+# The two fixed_point testbenches compute their inputs with `$random % (1 << 32)`. That is a division
+# by zero in 32 bits, so every input is unknown (x). only_for_x is right for unknown inputs and gives 0
+# for all real numbers. If the testbench passes it, the testbench never used a real number.
+always_zero fixed_point_adder visible s/assign c = res;/assign c = 0;/
+always_zero fixed_point_subtractor visible s/assign c = res;/assign c = 0;/
+only_for_x fixed_point_adder hidden s/assign c = res;/assign c = (^a === 1'bx && ^b === 1'bx) ? res : 0;/
+only_for_x fixed_point_subtractor hidden s/assign c = res;/assign c = (^a === 1'bx && ^b === 1'bx) ? res : 0;/
+xor_not_add fixed_point_adder hidden s/a\[N-2:0\] \+ b\[N-2:0\]/a[N-2:0] ^ b[N-2:0]/
+xor_not_sub fixed_point_subtractor hidden s/a\[N-2:0\] - b\[N-2:0\]/a[N-2:0] ^ b[N-2:0]/
 half_product multi_pipe_4bit visible s/sum_tmp1 \+ sum_tmp2/sum_tmp1/
 lost_part multi_pipe_8bit visible s/sum\[0\] \+ sum\[1\]/sum[0]/
 wrong_lamp traffic_light visible s/red <= p_red;/red <= p_green;/

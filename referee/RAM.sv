@@ -5,7 +5,8 @@ module pair(input clk, input clk_b, input rst, input boot, input [159:0] stim, o
   parameter STEPS = 40000, RESET_ONE_IN = 100, CLOCKS = 1;
   wire we = stim[0], re = stim[1] | stim[2];
   wire [7:0] wa = {4'b0, stim[6:3]}, ra = {4'b0, stim[10:7]};
-  wire [5:0] wd = stim[16:11], ro, do_;
+  wire [5:0] wd = stim[16:11];
+  wire [5:0] ro, do_;
   ref_RAM r(.clk(clk), .rst_n(!rst), .write_en(we), .write_addr(wa), .write_data(wd), .read_en(re), .read_addr(ra), .read_data(ro));
   RAM d(.clk(clk), .rst_n(!rst), .write_en(we), .write_addr(wa), .write_data(wd), .read_en(re), .read_addr(ra), .read_data(do_));
   assign bad = `DIFF(ro, do_);
