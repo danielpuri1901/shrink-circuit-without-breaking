@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # judge_all.sh RUN          the visible part for every new submission of a run: results/visible.csv and results/logs/
-# judge_all.sh RUN hidden   the hidden referee on every accepted submission of a run: results/hidden.csv
+# judge_all.sh RUN hidden MODULE   the hidden referee on every accepted submission of one module: results/hidden.csv
 set -eu
 cd "$(dirname "$0")"; export run=runs/$1; mkdir -p "$run/results/logs" out
 [ -d "$run/submissions" ] || exit 0
@@ -18,7 +18,10 @@ hidden() {
 }
 export -f visible hidden
 if [ "${2:-}" = hidden ]; then
-  python3 agent.py accepted "$1" | xargs -P 4 -L 1 bash -c 'hidden "$@"' _
+  rm -rf out; mkdir out
+  python3 agent.py accepted "$1" | grep " $3\$" > out/list || true
+  [ -s out/list ] || exit 0
+  xargs -P 4 -L 1 bash -c 'hidden "$@"' _ < out/list
   { echo turn,module,default,sizes,netlist,formal,lint_warnings,verdict; cat out/*/row | sort -t, -k1,1n -k2,2; } > "$run/results/hidden.csv"
   cat "$run/results/hidden.csv"; exit
 fi

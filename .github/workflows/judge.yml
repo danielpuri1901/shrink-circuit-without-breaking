@@ -3,14 +3,12 @@ on:
   push:
     paths: ['runs/*/submissions/**']
   workflow_dispatch:
-    inputs:
-      hidden: {description: "Run the hidden referee, after the last turn of all runs", type: boolean, default: false}
 concurrency: {group: judge, cancel-in-progress: true}
 permissions: {contents: read}
 jobs:
   judge:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -18,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog verilator yosys
-      - run: ./judge_all.sh ${{ matrix.run }} ${{ inputs.hidden && 'hidden' || '' }}
+      - run: ./judge_all.sh ${{ matrix.run }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.run }}

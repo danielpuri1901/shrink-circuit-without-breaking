@@ -1,0 +1,22 @@
+name: hidden-referee
+# Started by hand after the last turn of all runs. One job per module judges the accepted submissions of all six runs.
+on: workflow_dispatch
+permissions: {contents: read}
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [LIFObuffer, RAM, adder_pipe_64bit, asyn_fifo, calendar, fixed_point_adder, fixed_point_subtractor, multi_pipe_4bit, multi_pipe_8bit, traffic_light]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog verilator yosys > /dev/null
+      - run: |
+          for run in opus-1 opus-2 opus-3 haiku-1 haiku-2 haiku-3; do
+            ./judge_all.sh $run hidden ${{ matrix.module }}
+            [ -f runs/$run/results/hidden.csv ] && cp runs/$run/results/hidden.csv $run.csv
+          done; ls *.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: "hidden-${{ matrix.module }}", path: "*.csv"}

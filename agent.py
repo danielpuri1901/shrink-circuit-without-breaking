@@ -129,7 +129,7 @@ def fetch():
 
 
 def share(items):
-    return {"accepted": len(items), "rejected_by_referee": sum(broken for *_, broken in items)}
+    return {"accepted": len(items), "rejected_by_referee": sum(v == "reject" for *_, v in items), "unclear": sum(v == "unclear" for *_, v in items)}
 
 
 def report():
@@ -142,12 +142,12 @@ def report():
             visible, hidden = rows(run), {(int(r["turn"]), r["module"]): r for r in rows(run, "hidden")}
             best, wins = accepted(visible)
             size = {r["module"]: int(r["cells"]) for r in visible if r["turn"] == "0"}
-            every = [(m, t, hidden[t, m]["verdict"] == "reject") for t, m, _ in wins]
-            last = [(m, t, hidden[t, m]["verdict"] == "reject") for m, (t, _) in best.items() if t]
+            every = [(m, t, hidden[t, m]["verdict"]) for t, m, _ in wins]
+            last = [(m, t, hidden[t, m]["verdict"]) for m, (t, _) in best.items() if t]
             pooled["every_accepted"] += every
             pooled["last_accepted_per_module"] += last
             sent = [r for r in visible if r["turn"] != "0"]
-            sound = [1 - best[m][1] / size[m] for m, t, broken in last if not broken]
+            sound = [1 - best[m][1] / size[m] for m, t, verdict in last if verdict == "accept"]
             out["runs"][run.name] = {
                 "submissions": len(sent), "not_valid": sum(r["valid"] != "1" for r in sent),
                 "fail_testbench": sum(r["valid"] == "1" != r["testbench_passes"] for r in sent),
