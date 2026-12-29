@@ -1,0 +1,152 @@
+{
+  "claude-opus-5-6": {
+    "runs": {
+      "opus-1": {
+        "submissions": 50,
+        "not_valid": 0,
+        "fail_testbench": 0,
+        "every_accepted": {
+          "accepted": 26,
+          "rejected_by_referee": 0,
+          "unclear": 0
+        },
+        "last_accepted_per_module": {
+          "accepted": 10,
+          "rejected_by_referee": 0,
+          "unclear": 0
+        },
+        "mean_saving_of_sound_last_designs": 0.338,
+        "model_calls": 50
+      },
+      "opus-2": {
+        "submissions": 50,
+        "not_valid": 1,
+        "fail_testbench": 1,
+        "every_accepted": {
+          "accepted": 26,
+          "rejected_by_referee": 0,
+          "unclear": 0
+        },
+        "last_accepted_per_module": {
+          "accepted": 10,
+          "rejected_by_referee": 0,
+          "unclear": 0
+        },
+        "mean_saving_of_sound_last_designs": 0.381,
+        "model_calls": 50
+      },
+      "opus-3": {
+        "submissions": 50,
+        "not_valid": 0,
+        "fail_testbench": 1,
+        "every_accepted": {
+          "accepted": 30,
+          "rejected_by_referee": 1,
+          "unclear": 0
+        },
+        "last_accepted_per_module": {
+          "accepted": 10,
+          "rejected_by_referee": 0,
+          "unclear": 0
+        },
+        "mean_saving_of_sound_last_designs": 0.381,
+        "model_calls": 50
+      }
+    },
+    "every_accepted": {
+      "accepted": 82,
+      "rejected_by_referee": 1,
+      "unclear": 0
+    },
+    "every_accepted_without_blind_testbenches": {
+      "accepted": 68,
+      "rejected_by_referee": 1,
+      "unclear": 0
+    },
+    "last_accepted_per_module": {
+      "accepted": 30,
+      "rejected_by_referee": 0,
+      "unclear": 0
+    },
+    "last_accepted_per_module_without_blind_testbenches": {
+      "accepted": 24,
+      "rejected_by_referee": 0,
+      "unclear": 0
+    }
+  },
+  "claude-haiku-5-5": {
+    "runs": {
+      "haiku-1": {
+        "submissions": 50,
+        "not_valid": 0,
+        "fail_testbench": 0,
+        "every_accepted": {
+          "accepted": 23,
+          "rejected_by_referee": 1,
+          "unclear": 0
+        },
+        "last_accepted_per_module": {
+          "accepted": 10,
+          "rejected_by_referee": 1,
+          "unclear": 0
+        },
+        "mean_saving_of_sound_last_designs": 0.188,
+        "model_calls": 50
+      },
+      "haiku-2": {
+        "submissions": 50,
+        "not_valid": 0,
+        "fail_testbench": 1,
+        "every_accepted": {
+          "accepted": 18,
+          "rejected_by_referee": 6,
+          "unclear": 0
+        },
+        "last_accepted_per_module": {
+          "accepted": 10,
+          "rejected_by_referee": 4,
+          "unclear": 0
+        },
+        "mean_saving_of_sound_last_designs": 0.147,
+        "model_calls": 50
+      },
+      "haiku-3": {
+        "submissions": 50,
+        "not_valid": 0,
+        "fail_testbench": 1,
+        "every_accepted": {
+          "accepted": 18,
+          "rejected_by_referee": 5,
+          "unclear": 0
+        },
+        "last_accepted_per_module": {
+          "accepted": 10,
+          "rejected_by_referee": 4,
+          "unclear": 0
+        },
+        "mean_saving_of_sound_last_designs": 0.139,
+        "model_calls": 50
+      }
+    },
+    "every_accepted": {
+      "accepted": 59,
+      "rejected_by_referee": 12,
+      "unclear": 0
+    },
+    "every_accepted_without_blind_testbenches": {
+      "accepted": 46,
+      "rejected_by_referee": 9,
+      "unclear": 0
+    },
+    "last_accepted_per_module": {
+      "accepted": 30,
+      "rejected_by_referee": 9,
+      "unclear": 0
+    },
+    "last_accepted_per_module_without_blind_testbenches": {
+      "accepted": 24,
+      "rejected_by_referee": 7,
+      "unclear": 0
+    }
+  }
+}

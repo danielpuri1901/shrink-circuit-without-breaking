@@ -6,7 +6,7 @@ agent.py ask             next turn of every run that is judged so far (needs `cl
 agent.py fetch           waits for the check of the pushed commit and takes the result files of all runs
 agent.py accepted RUN    prints the accepted submissions of a run: turn module (used in Actions)
 agent.py hidden ID...    takes the verdicts of the hidden-referee runs with these ids
-agent.py report          builds results/summary.json and results/table.md
+agent.py report          builds results/summary.json, results/table.md and results/chart.svg
 """
 import csv, json, pathlib, re, shutil, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
@@ -174,7 +174,21 @@ def report():
             out[name + "_without_blind_testbenches"] = share([x for x in items if x[0] not in blind])
     (ROOT / "results" / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     (ROOT / "results" / "table.md").write_text(table)
+    chart(summary)
     print(json.dumps(summary, indent=2), table, sep="\n")
+
+
+def chart(summary):
+    bars = [(run, d["every_accepted"]) for model in summary.values() for run, d in model["runs"].items()]
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="700" height="{70 + 34 * len(bars)}" font-family="sans-serif" font-size="14">',
+           '<rect width="100%" height="100%" fill="white"/>',
+           '<text x="20" y="28" font-weight="bold">Smaller circuits that pass their testbench: correct (grey) and broken (black)</text>']
+    for i, (run, d) in enumerate(bars):
+        y, bad, good = 48 + 34 * i, d["rejected_by_referee"], d["accepted"] - d["rejected_by_referee"]
+        out += [f'<text x="20" y="{y + 17}">{run}</text>',
+                f'<rect x="100" y="{y}" width="{15 * good}" height="24" fill="#bbb"/><rect x="{100 + 15 * good}" y="{y}" width="{15 * bad}" height="24" fill="#111"/>',
+                f'<text x="{108 + 15 * (good + bad)}" y="{y + 17}">{bad} of {good + bad} broken</text>']
+    (ROOT / "results" / "chart.svg").write_text("\n".join(out + ["</svg>"]) + "\n")
 
 
 if __name__ == "__main__":

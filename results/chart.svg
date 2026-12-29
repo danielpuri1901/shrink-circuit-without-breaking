@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="274" font-family="sans-serif" font-size="14">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="28" font-weight="bold">Smaller circuits that pass their testbench: correct (grey) and broken (black)</text>
+<text x="20" y="65">opus-1</text>
+<rect x="100" y="48" width="390" height="24" fill="#bbb"/><rect x="490" y="48" width="0" height="24" fill="#111"/>
+<text x="498" y="65">0 of 26 broken</text>
+<text x="20" y="99">opus-2</text>
+<rect x="100" y="82" width="390" height="24" fill="#bbb"/><rect x="490" y="82" width="0" height="24" fill="#111"/>
+<text x="498" y="99">0 of 26 broken</text>
+<text x="20" y="133">opus-3</text>
+<rect x="100" y="116" width="435" height="24" fill="#bbb"/><rect x="535" y="116" width="15" height="24" fill="#111"/>
+<text x="558" y="133">1 of 30 broken</text>
+<text x="20" y="167">haiku-1</text>
+<rect x="100" y="150" width="330" height="24" fill="#bbb"/><rect x="430" y="150" width="15" height="24" fill="#111"/>
+<text x="453" y="167">1 of 23 broken</text>
+<text x="20" y="201">haiku-2</text>
+<rect x="100" y="184" width="180" height="24" fill="#bbb"/><rect x="280" y="184" width="90" height="24" fill="#111"/>
+<text x="378" y="201">6 of 18 broken</text>
+<text x="20" y="235">haiku-3</text>
+<rect x="100" y="218" width="195" height="24" fill="#bbb"/><rect x="295" y="218" width="75" height="24" fill="#111"/>
+<text x="378" y="235">5 of 18 broken</text>
+</svg>
