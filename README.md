@@ -1,5 +1,29 @@
 # shrink-circuit-without-breaking
 
+**An AI makes a chip circuit smaller. Does it still work?**
+
+A smaller circuit is cheaper to build.
+An AI can shrink one, and the test that came with the circuit still says "passed".
+But such a test does not check everything.
+In this project, Claude shrank ten small circuits step by step, and a much stricter test then checked the results.
+
+**Result:** all of these circuits passed the normal test.
+
+| Model | Smaller circuits | Broken |
+|---|---|---|
+| Claude Opus 5.6 | 82 | 1 |
+| Claude Haiku 5.5 | 59 | 12 |
+
+**Why SystemVerilog:** engineers design chips in it.
+A normal program is a list of steps.
+SystemVerilog describes parts of a circuit, and all of them work at the same time.
+
+**Limit:** the strict test first counted 8 and 14.
+It had taken slow simulations for broken circuits, and it was repaired after that result was known.
+
+<details>
+<summary>How to run it, all numbers, and how it was tested</summary>
+
 An agent makes a circuit smaller, and the testbench still passes.
 How often is the circuit broken?
 
@@ -208,3 +232,5 @@ The paper is [CVDP-Verified](https://arxiv.org/abs/2612.29579), arXiv 2612.29579
 - [rtl-gauntlet](https://github.com/loversky02/rtl-gauntlet) is a two-step test setup for agents that design circuits.
 
 MIT license for our code.
+
+</details>
