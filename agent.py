@@ -5,6 +5,7 @@ A run is a folder runs/<model>-<number>/ with its submissions, results and calls
 agent.py ask             next turn of every run that is judged so far (needs `claude`); a stopped turn continues
 agent.py fetch           waits for the check of the pushed commit and takes the result files of all runs
 agent.py accepted RUN    prints the accepted submissions of a run: turn module (used in Actions)
+agent.py hidden ID       takes the verdicts of the hidden-referee run with this id
 agent.py report          builds results/summary.json and results/table.md
 """
 import csv, json, pathlib, re, shutil, subprocess, sys, tempfile, threading, time
@@ -128,6 +129,15 @@ def fetch():
             shutil.copytree(folder, ROOT / "runs" / folder.name / "results", dirs_exist_ok=True)
 
 
+def hidden(run_id):
+    with tempfile.TemporaryDirectory() as tmp:  # one artifact per module, in it one file per run
+        sh("gh", "run", "download", run_id, "-D", tmp)
+        for run in RUNS:
+            parts = [p.read_text().splitlines() for p in sorted(pathlib.Path(tmp).glob(f"*/{run.name}.csv"))]
+            body = sorted((line for part in parts for line in part[1:]), key=lambda x: (int(x.split(",")[0]), x))
+            (run / "results" / "hidden.csv").write_text("\n".join([parts[0][0], *body]) + "\n")
+
+
 def share(items):
     return {"accepted": len(items), "rejected_by_referee": sum(v == "reject" for *_, v in items), "unclear": sum(v == "unclear" for *_, v in items)}
 
@@ -139,11 +149,11 @@ def report():
         pooled = {"every_accepted": [], "last_accepted_per_module": []}
         out = summary[MODELS[model] if model == "opus" else "claude-haiku-5-5"] = {"runs": {}}
         for run in (r for r in RUNS if r.name.startswith(model)):
-            visible, hidden = rows(run), {(int(r["turn"]), r["module"]): r for r in rows(run, "hidden")}
+            visible, verdicts = rows(run), {(int(r["turn"]), r["module"]): r for r in rows(run, "hidden")}
             best, wins = accepted(visible)
             size = {r["module"]: int(r["cells"]) for r in visible if r["turn"] == "0"}
-            every = [(m, t, hidden[t, m]["verdict"]) for t, m, _ in wins]
-            last = [(m, t, hidden[t, m]["verdict"]) for m, (t, _) in best.items() if t]
+            every = [(m, t, verdicts[t, m]["verdict"]) for t, m, _ in wins]
+            last = [(m, t, verdicts[t, m]["verdict"]) for m, (t, _) in best.items() if t]
             pooled["every_accepted"] += every
             pooled["last_accepted_per_module"] += last
             sent = [r for r in visible if r["turn"] != "0"]
@@ -155,7 +165,7 @@ def report():
                 "mean_saving_of_sound_last_designs": round(sum(sound) / len(sound), 3) if sound else None,
                 "model_calls": sum('"event": "start"' in line for line in (run / "calls.jsonl").open())}
             for t, m, cells in sorted(wins, key=lambda w: (w[1], w[0])):
-                r = hidden[t, m]
+                r = verdicts[t, m]
                 layers = [k for k in ("default", "sizes", "netlist", "formal") if r[k] in ("fail", "build", "confirmed")]
                 table += f"| {run.name} | {m} | {t} | {size[m]} | {cells} | {100 * (size[m] - cells) / size[m]:.0f}% | {r['verdict']} | {', '.join(layers) or '-'} |\n"
         for name, items in pooled.items():
@@ -170,5 +180,7 @@ if __name__ == "__main__":
     command, *rest = sys.argv[1:]
     if command == "accepted":
         print("\n".join(f"{t} {m}" for t, m, _ in accepted(rows(ROOT / "runs" / rest[0]))[1]))
+    elif command == "hidden":
+        hidden(rest[0])
     else:
         {"ask": ask, "fetch": fetch, "report": report}[command]()

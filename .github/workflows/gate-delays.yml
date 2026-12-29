@@ -1,0 +1,19 @@
+name: gate-delays
+on:
+  push:
+    paths: [gate_delays.sh, .github/workflows/gate-delays.yml]
+permissions: {contents: read}
+jobs:
+  delays:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [LIFObuffer, RAM, adder_pipe_64bit, asyn_fifo, calendar, fixed_point_adder, fixed_point_subtractor, multi_pipe_4bit, multi_pipe_8bit, traffic_light]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog yosys > /dev/null
+      - run: ./gate_delays.sh ${{ matrix.module }} | tee delays-${{ matrix.module }}.csv
+      - uses: actions/upload-artifact@v4
+        with: {name: "delays-${{ matrix.module }}", path: "delays-*.csv"}
