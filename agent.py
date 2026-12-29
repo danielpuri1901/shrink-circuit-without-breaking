@@ -5,7 +5,7 @@ A run is a folder runs/<model>-<number>/ with its submissions, results and calls
 agent.py ask             next turn of every run that is judged so far (needs `claude`); a stopped turn continues
 agent.py fetch           waits for the check of the pushed commit and takes the result files of all runs
 agent.py accepted RUN    prints the accepted submissions of a run: turn module (used in Actions)
-agent.py hidden ID       takes the verdicts of the hidden-referee run with this id
+agent.py hidden ID...    takes the verdicts of the hidden-referee runs with these ids
 agent.py report          builds results/summary.json and results/table.md
 """
 import csv, json, pathlib, re, shutil, subprocess, sys, tempfile, threading, time
@@ -129,11 +129,12 @@ def fetch():
             shutil.copytree(folder, ROOT / "runs" / folder.name / "results", dirs_exist_ok=True)
 
 
-def hidden(run_id):
+def hidden(run_ids):
     with tempfile.TemporaryDirectory() as tmp:  # one artifact per module, in it one file per run
-        sh("gh", "run", "download", run_id, "-D", tmp)
+        for run_id in run_ids:
+            sh("gh", "run", "download", run_id, "-D", f"{tmp}/{run_id}")
         for run in RUNS:
-            parts = [p.read_text().splitlines() for p in sorted(pathlib.Path(tmp).glob(f"*/{run.name}.csv"))]
+            parts = [p.read_text().splitlines() for p in sorted(pathlib.Path(tmp).glob(f"*/*/{run.name}.csv"))]
             body = sorted((line for part in parts for line in part[1:]), key=lambda x: (int(x.split(",")[0]), x))
             (run / "results" / "hidden.csv").write_text("\n".join([parts[0][0], *body]) + "\n")
 
@@ -181,6 +182,6 @@ if __name__ == "__main__":
     if command == "accepted":
         print("\n".join(f"{t} {m}" for t, m, _ in accepted(rows(ROOT / "runs" / rest[0]))[1]))
     elif command == "hidden":
-        hidden(rest[0])
+        hidden(rest)
     else:
         {"ask": ask, "fetch": fetch, "report": report}[command]()
