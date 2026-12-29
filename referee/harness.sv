@@ -7,12 +7,23 @@ module harness;
   wire bad;
   pair p(.clk(clk), .clk_b(clk_b), .rst(rst), .boot(boot), .stim(stim), .bad(bad));
 
-  integer seed, i = 0, fd, got;
+  integer seed, i = 0, k, fd, got;
   reg [160:0] step;
   reg [8*200:1] replay;
 
+  // Our own generator (xorshift, 64 bits). `$random` differs between simulators, and in Verilator its
+  // low bits repeat so early that two planted bugs escaped.
+  reg [63:0] state;
+  function [31:0] rnd(input integer unused);
+    begin
+      state = state ^ (state << 13);
+      state = state ^ (state >> 7);
+      state = state ^ (state << 17);
+      rnd = state[63:32];
+    end
+  endfunction
   function integer die(input integer sides);
-    die = {$random(seed)} % sides;
+    die = (rnd(0) >> 1) % sides;
   endfunction
 
   task check;
@@ -33,6 +44,7 @@ module harness;
 
   initial begin
     if (!$value$plusargs("seed=%d", seed)) seed = 1;
+    state = seed * 64'h9E3779B97F4A7C15;
     if ($value$plusargs("replay=%s", replay)) begin
       // Replay of a formal counterexample: one line per cycle, {rst, stim}.
       fd = $fopen(replay, "r");
@@ -46,7 +58,7 @@ module harness;
       repeat (3) tick(2'b11);
       rst = 0; check; boot = 0;
       for (i = 0; i < p.STEPS; i = i + 1) begin
-        stim = {$random(seed), $random(seed), $random(seed), $random(seed), $random(seed)};
+        for (k = 0; k < 5; k = k + 1) stim[32 * k +: 32] = rnd(0);
         if (die(p.RESET_ONE_IN) == 0) begin
           rst = 1; check;                    // asynchronous assert between two edges
           if (die(2)) begin rst = 0; end     // short pulse: released before the next edge
