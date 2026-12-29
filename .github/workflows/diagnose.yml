@@ -1,0 +1,22 @@
+name: diagnose
+on: {push: {branches: [diagnose]}}
+concurrency: {group: diagnose, cancel-in-progress: true}
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        c:
+          - "iverilog -g2012 -o r.vvp diagnose/random.sv && vvp -n r.vvp; verilator --binary -Wno-fatal --top-module top diagnose/random.sv > /dev/null 2>&1; ./obj_dir/Vtop"
+          - "TAIL=24 diagnose/trace.sh opus-3 4 asyn_fifo netlist"
+          - "diagnose/delays.sh turn4 runs/opus-3/submissions/turn4/asyn_fifo.v; diagnose/delays.sh turn5 runs/opus-3/submissions/turn5/asyn_fifo.v; diagnose/delays.sh original original"
+          - "for t in 1 2 3; do diagnose/trace.sh haiku-2 $t LIFObuffer; done; diagnose/trace.sh haiku-3 2 LIFObuffer"
+          - "diagnose/trace.sh haiku-1 3 RAM; diagnose/trace.sh haiku-2 1 RAM; diagnose/trace.sh haiku-3 3 RAM"
+          - "diagnose/trace.sh haiku-2 2 calendar; diagnose/trace.sh haiku-3 4 fixed_point_adder; diagnose/trace.sh haiku-3 1 fixed_point_subtractor; diagnose/trace.sh haiku-3 3 fixed_point_subtractor"
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq iverilog verilator yosys > /dev/null
+      - run: |
+          echo RESULT; ${{ matrix.c }}
