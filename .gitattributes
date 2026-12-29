@@ -1,3 +1,8 @@
 third_party/** linguist-vendored
+# Answers of the models and copies of the originals. They are data, not code of this project.
+runs/** linguist-generated
+baseline/** linguist-generated
+# All tools read these files as SystemVerilog (iverilog -g2012, read_verilog -sv).
+*.v linguist-language=SystemVerilog
 *.sv linguist-language=SystemVerilog
 *.svh linguist-language=SystemVerilog
