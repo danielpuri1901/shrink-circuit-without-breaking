@@ -1,25 +1,16 @@
 # shrink-circuit-without-breaking
 
-**An AI makes a chip circuit smaller. Does it still work?**
+**Equivalence check for AI-optimized RTL (SystemVerilog)**
 
-A smaller circuit is cheaper to build.
-An AI can shrink one, and the test that came with the circuit still says "passed".
-But such a test does not check everything.
-In this project, Claude shrank ten small circuits step by step, and a much stricter test then checked the results.
+RTL is the code that describes a chip, and SystemVerilog is the language that engineers use to write it.
+Area optimization makes a circuit smaller, so the chip is cheaper.
+This project tests if an LLM can do that and keep the circuit functionally equivalent, which means the same outputs for the same inputs.
 
-**Result:** all of these circuits passed the normal test.
-
-| Model | Smaller circuits | Broken |
-|---|---|---|
-| Claude Opus 5.6 | 82 | 1 |
-| Claude Haiku 5.5 | 59 | 12 |
-
-**Why SystemVerilog:** engineers design chips in it.
-A normal program is a list of steps.
-SystemVerilog describes parts of a circuit, and all of them work at the same time.
-
-**Limit:** the strict test first counted 8 and 14.
-It had taken slow simulations for broken circuits, and it was repaired after that result was known.
+I had Claude Opus 5.6 and Claude Haiku 5.5 shrink ten circuits.
+141 smaller versions passed the testbench, the test that comes with each circuit.
+Then I checked them with more simulation and a bounded formal equivalence check.
+13 were broken: 1 of 82 from Opus and 12 of 59 from Haiku.
+My checker first counted 22, because it took slow simulations for broken circuits, and I fixed it after I saw that result.
 
 <details>
 <summary>How to run it, all numbers, and how it was tested</summary>
